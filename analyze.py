@@ -1,0 +1,49 @@
+import json
+from collections import Counter # ยืมเครื่องมือช่วยนับมาใช้
+
+def classify(info): #แยกประเภทผู้บุกรุกจากพฤติกรรม
+    if not info["logged_in"]:
+        return "Password guessing" #เดา
+
+    for command in info["commands"]:
+        if "wget" in command or "curl" in command:
+            return "Malware download attempt" #พยายามโหลดมัลแวร์
+
+    if info["commands"]:
+        return "Exploration" #สำรวจระบบ
+
+    return "Login only" #แค่ล็อกอิน
+
+failed = 0
+success = 0
+passwords = Counter() # สมุดจดว่ารหัสผ่านแต่ละตัวเจอกี่ครั้ง ตอนนี้ยังว่าง #123456 2 password 1 admin 1
+sessions = {} # ตู้เก็บแฟ้ม
+
+with open("sample-log.json", encoding="utf-8") as file: #เปิดไฟล์ และปิดให้เองเมื่อเสร็จ encoding="utf-8" ถอดรหัส bytes เป็นข้อความด้วย UTF-8
+    for line in file:
+        event = json.loads(line) #แปลงข้อความเป็น dictionary ที่ Python หยิบใช้ได้
+        session_id = event["session"]
+        if session_id not in sessions:
+            sessions[session_id] = {"logged_in": False, "commands": []}
+
+        if event["eventid"] == "cowrie.login.failed":
+            failed += 1
+            passwords[event["password"]] += 1
+        elif event["eventid"] == "cowrie.login.success":
+            success += 1
+            passwords[event["password"]] += 1
+            sessions[session_id]["logged_in"] = True
+        elif event["eventid"] == "cowrie.command.input":
+            sessions[session_id]["commands"].append(event["input"])
+
+print("Failed logins:", failed)
+print("Successful logins:", success)
+print("Top passwords:")
+for password, count in passwords.most_common(3): #ขอดู 3 อันดับแรก
+    print(" ", password, count)
+print("Sessions:")
+for session_id, info in sessions.items():
+    print(" ", session_id, "->", classify(info))
+
+#wget คือพยายามดาวน์โหลดมัลแวร์
+
