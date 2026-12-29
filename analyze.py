@@ -1,4 +1,5 @@
 import json
+import html
 from collections import Counter # ยืมเครื่องมือช่วยนับมาใช้
 from string import Template
 
@@ -81,12 +82,17 @@ for session_id, info in sessions.items():
     findings = ", ".join(classify(info))
     rows += f"<tr><td>{session_id}</td><td>{ip}</td><td>{findings}</td></tr>\n"
 
+password_rows = ""
+for password, count in passwords.most_common(3):
+        password_rows += f"<tr><td>{html.escape(password)}</td><td>{count}</td></tr>\n"
+
+
 # ก้อนที่ 2: อ่านแม่แบบ แล้วเติมค่าลงช่องว่าง
 with open("template.html", encoding="utf-8") as file:
     template = Template(file.read())
-page = template.substitute(failed=failed, success=success, skipped=skipped, rows=rows)
+    page = template.substitute(failed=failed, success=success, skipped=skipped, rows=rows, password_rows=password_rows)
 
 # ก้อนที่ 3: บันทึกเป็นหน้าเว็บ
 with open("index.html", "w", encoding="utf-8") as file:
     file.write(page)
-print("Report saved: index.html")
+print("Report saved: index.html")   

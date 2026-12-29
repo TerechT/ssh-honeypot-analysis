@@ -7,7 +7,7 @@
 <body>
 <h1>SSH Honeypot Report</h1>
 <p>Sample data for testing. These are not real attacks.</p>
-<p>Failed logins: 4</p>
+<p>Failed logins: 6</p>
 <p>Successful logins: 5</p>
 <p>Skipped lines: 1</p>
 <table border="1">
@@ -18,6 +18,14 @@
 <tr><td>ddd444</td><td>203.0.113.x</td><td>Malware download attempt (T1105)</td></tr>
 <tr><td>eee555</td><td>198.51.100.x</td><td>Backdoor attempt (T1098.004)</td></tr>
 <tr><td>fff666</td><td>203.0.113.x</td><td>Malware download attempt (T1105), Backdoor attempt (T1098.004)</td></tr>
+<tr><td>ggg777</td><td>192.0.2.x</td><td>Password guessing (T1110)</td></tr>
+</table>
+<h2>Top passwords</h2>
+<table border="1">
+<tr><th>Password</th><th>Count</th></tr>
+<tr><td>123456</td><td>2</td></tr>
+<tr><td>&lt;script&gt;alert(&#x27;XSS&#x27;)&lt;/script&gt;</td><td>2</td></tr>
+<tr><td>password</td><td>1</td></tr>
 </table>
 </body>
 </html>
