@@ -55,4 +55,26 @@ This was my own test, not a real attack.
 
 ### Problems I found and fixed
 
-- **Missed backdoor:** the first version stopped at the first
+- **Missed backdoor:** the first version stopped at the first match, so a session that downloaded malware and added an SSH key was reported only as malware. It now reports every finding.
+- **Stored XSS:** a password containing `<script>` ran as code in my own report. I reproduced it, then fixed it with `html.escape`.
+
+### Known limits
+
+- The rules look for fixed keywords, so they miss commands that attackers hide or encode.
+- The analyzer has only been tested with synthetic data.
+
+## Next steps
+
+- [x] Build the log analyzer and report page
+- [ ] Confirm that the cloud provider allows honeypots
+- [ ] Deploy on a separate server with restricted admin access and outbound traffic
+- [ ] Collect data for 7 to 10 days
+- [ ] Analyze the real logs with Python
+- [ ] Publish the real results and defensive recommendations
+
+## Safety
+
+- The honeypot runs in isolation and holds no real data.
+- Keys, raw logs and malware samples are not published here.
+- The report shows only the most commonly guessed passwords.
+- Visitor IP addresses are masked, because attacking machines are often compromised victims.
