@@ -25,7 +25,12 @@ def classify(info): #แยกประเภทผู้บุกรุกจ�
         return ["Exploration"] #สำรวจระบบ
     return ["Login only"] #แค่ล็อกอิน
 
-
+def mask_ip(ip):
+    parts = ip.split(".") #หั่นข้อความตรงจุด
+    if len(parts) != 4: #ตอบ hidden ไว้ก่อน ปลอดภัยกว่า
+        return "hidden"
+    parts[3] = "x" #["203", "0", "113", "x"]
+    return ".".join(parts) #ต่อกลับ 203.0.113.x
 
 failed = 0
 success = 0
@@ -43,7 +48,7 @@ with open("sample-log.json", encoding="utf-8") as file: #เปิดไฟล�
         #event = json.loads(line) #แปลงข้อความเป็น dictionary ที่ Python หยิบใช้ได้
         session_id = event["session"]
         if session_id not in sessions:
-            sessions[session_id] = {"logged_in": False, "commands": []}
+                        sessions[session_id] = {"ip": event.get("src_ip", ""), "logged_in": False, "commands": []}
 
         if event["eventid"] == "cowrie.login.failed":
             failed += 1
@@ -63,7 +68,7 @@ for password, count in passwords.most_common(3): #ขอดู 3 อันดั
     print(" ", password, count)
 print("Sessions:")
 for session_id, info in sessions.items():
-    print(" ", session_id, "->", classify(info))
+    print(" ", session_id, mask_ip(info["ip"]), "->", ", ".join(classify(info)))
 
 #wget คือพยายามดาวน์โหลดมัลแวร์
 
