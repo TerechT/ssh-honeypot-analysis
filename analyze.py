@@ -8,18 +8,24 @@ RULES = [
 
 def classify(info): #แยกประเภทผู้บุกรุกจากพฤติกรรม
     if not info["logged_in"]:
-        return "Password guessing (T1110)" #เดา
+        return ["Password guessing (T1110)"] #เดา
 
+    findings = []
     for rule in RULES:
         for command in info["commands"]:
             for keyword in rule["keywords"]:
                 if keyword in command:
-                    return rule["name"] + " (" + rule["mitre"] + ")"
+                    label = rule["name"] + " (" + rule["mitre"] + ")"
+                    if label not in findings:
+                        findings.append(label)
 
+    if findings:
+        return findings
     if info["commands"]:
-        return "Exploration" #สำรวจระบบ
+        return ["Exploration"] #สำรวจระบบ
+    return ["Login only"] #แค่ล็อกอิน
 
-    return "Login only" #แค่ล็อกอิน
+
 
 failed = 0
 success = 0
