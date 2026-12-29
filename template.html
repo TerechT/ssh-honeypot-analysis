@@ -2,20 +2,42 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SSH Honeypot Report</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; color: #1f2933; line-height: 1.5; }
+h1, h2 { color: #1d4068; }
+.notice { background: #fff4d6; padding: 10px 14px; border-radius: 6px; }
+.numbers { display: flex; flex-wrap: wrap; gap: 12px; }
+.numbers div { flex: 1; min-width: 90px; border: 1px solid #d5dce3; border-radius: 6px; padding: 12px; }
+.numbers strong { display: block; font-size: 28px; color: #1d4068; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #d5dce3; }
+th { background: #eef2f6; }
+.passwords td { overflow-wrap: anywhere; }
+</style>
 </head>
 <body>
 <h1>SSH Honeypot Report</h1>
-<p>Sample data for testing. These are not real attacks.</p>
-<p>Failed logins: $failed</p>
-<p>Successful logins: $success</p>
-<p>Skipped lines: $skipped</p>
-<table border="1">
-<tr><th>Session</th><th>Source IP</th><th>Findings</th></tr>
+<p>A honeypot is a fake server that records what attackers do. This page summarizes the log with Python.</p>
+<p class="notice">Sample data for testing. These are not real attacks.</p>
+
+<div class="numbers">
+<div><strong>$failed</strong>Failed logins</div>
+<div><strong>$success</strong>Successful logins</div>
+<div><strong>$skipped</strong>Skipped log lines</div>
+</div>
+
+<h2>Attacker sessions</h2>
+<table>
+<tr><th>Session</th><th>Source IP</th><th>Findings (MITRE ATT&amp;CK)</th></tr>
 $rows</table>
+
 <h2>Top passwords</h2>
-<table border="1">
+<table class="passwords">
 <tr><th>Password</th><th>Count</th></tr>
 $password_rows</table>
+
+<p>IP addresses are partly hidden. <a href="https://github.com/TerechT/ssh-honeypot-analysis">View the source code</a></p>
 </body>
 </html>
