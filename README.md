@@ -2,7 +2,9 @@
 
 A small honeypot project to learn how attackers behave after they guess an SSH password.
 
-**Status:** in progress. The local test is complete. Cloud deployment is planned.
+**Live report:** https://terecht.github.io/ssh-honeypot-analysis/ (sample data)
+
+**Status:** in progress. The local test and the log analyzer are complete. Cloud deployment is planned.
 
 ## What is a honeypot?
 
@@ -42,16 +44,15 @@ This was my own test, not a real attack.
 - The source IP is `172.17.0.1`, which is Docker's internal gateway and not a real visitor address. I need to confirm that real addresses are recorded before the cloud deployment.
 - The default hostname `svr04` and user `phil` are well known. An experienced attacker could use them to recognize Cowrie, so I plan to change them.
 
-## Next steps
+## Stage 2: log analyzer
 
-- [ ] Confirm that the cloud provider allows honeypots
-- [ ] Deploy on a separate server with restricted admin access and outbound traffic
-- [ ] Collect data for 7 to 10 days
-- [ ] Analyze the logs with Python
-- [ ] Publish a dashboard and defensive recommendations
+`analyze.py` reads a Cowrie JSON log and builds the report page. It uses only the Python standard library. Run it with `py analyze.py` on Windows.
 
-## Safety
+- Groups events by session and reports every finding, with a MITRE ATT&CK ID for each rule match
+- Skips broken log lines and counts them
+- Hides the last part of each IP address
+- Escapes passwords before showing them on the page
 
-- The honeypot runs in isolation and holds no real data.
-- Passwords, keys, raw logs and malware samples are not published here.
-- Visitor IP addresses will be masked, because attacking machines are often compromised victims.
+### Problems I found and fixed
+
+- **Missed backdoor:** the first version stopped at the first
