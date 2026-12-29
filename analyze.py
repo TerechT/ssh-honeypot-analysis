@@ -1,5 +1,6 @@
 import json
 from collections import Counter # ยืมเครื่องมือช่วยนับมาใช้
+from string import Template
 
 RULES = [
     {"name": "Malware download attempt", "mitre": "T1105", "keywords": ["wget ", "curl ", "tftp ", "ftpget "]},
@@ -41,14 +42,14 @@ sessions = {} # ตู้เก็บแฟ้ม
 with open("sample-log.json", encoding="utf-8") as file: #เปิดไฟล์ และปิดให้เองเมื่อเสร็จ encoding="utf-8" ถอดรหัส bytes เป็นข้อความด้วย UTF-8
     for line in file:
         try:
-            event = json.loads(line)
+            event = json.loads(line) # แต่ละแถวคือ event
         except json.JSONDecodeError: # ถ้าเจอ error
             skipped += 1
             continue
         #event = json.loads(line) #แปลงข้อความเป็น dictionary ที่ Python หยิบใช้ได้
         session_id = event["session"]
         if session_id not in sessions:
-                        sessions[session_id] = {"ip": event.get("src_ip", ""), "logged_in": False, "commands": []}
+            sessions[session_id] = {"ip": event.get("src_ip", ""), "logged_in": False, "commands": []}
 
         if event["eventid"] == "cowrie.login.failed":
             failed += 1
@@ -72,3 +73,20 @@ for session_id, info in sessions.items():
 
 #wget คือพยายามดาวน์โหลดมัลแวร์
 
+
+# ก้อนที่ 1: สร้างแถวของตาราง
+rows = ""
+for session_id, info in sessions.items():
+    ip = mask_ip(info["ip"])
+    findings = ", ".join(classify(info))
+    rows += f"<tr><td>{session_id}</td><td>{ip}</td><td>{findings}</td></tr>\n"
+
+# ก้อนที่ 2: อ่านแม่แบบ แล้วเติมค่าลงช่องว่าง
+with open("template.html", encoding="utf-8") as file:
+    template = Template(file.read())
+page = template.substitute(failed=failed, success=success, skipped=skipped, rows=rows)
+
+# ก้อนที่ 3: บันทึกเป็นหน้าเว็บ
+with open("index.html", "w", encoding="utf-8") as file:
+    file.write(page)
+print("Report saved: index.html")
