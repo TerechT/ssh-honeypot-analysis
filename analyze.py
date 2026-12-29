@@ -1,13 +1,20 @@
 import json
 from collections import Counter # ยืมเครื่องมือช่วยนับมาใช้
 
+RULES = [
+    {"name": "Malware download attempt", "mitre": "T1105", "keywords": ["wget ", "curl ", "tftp ", "ftpget "]},
+    {"name": "Backdoor attempt", "mitre": "T1098.004", "keywords": ["authorized_keys"]},
+]
+
 def classify(info): #แยกประเภทผู้บุกรุกจากพฤติกรรม
     if not info["logged_in"]:
-        return "Password guessing" #เดา
+        return "Password guessing (T1110)" #เดา
 
-    for command in info["commands"]:
-        if "wget" in command or "curl" in command:
-            return "Malware download attempt" #พยายามโหลดมัลแวร์
+    for rule in RULES:
+        for command in info["commands"]:
+            for keyword in rule["keywords"]:
+                if keyword in command:
+                    return rule["name"] + " (" + rule["mitre"] + ")"
 
     if info["commands"]:
         return "Exploration" #สำรวจระบบ
