@@ -22,3 +22,4 @@
 {"eventid": "cowrie.login.success", "timestamp": "2026-12-26T09:03:21Z", "session": "eee555", "src_ip": "198.51.100.23", "username": "root", "password": "toor"}
 {"eventid": "cowrie.command.input", "timestamp": "2026-12-26T09:03:23Z", "session": "eee555", "src_ip": "198.51.100.23", "input": "echo fake-key >> ~/.ssh/authorized_keys"}
 {"eventid": "cowrie.session.closed", "timestamp": "2026-12-26T09:03:26Z", "session": "eee555", "src_ip": "198.51.100.23"}
+{"eventid": "cowrie.login.failed", "timest

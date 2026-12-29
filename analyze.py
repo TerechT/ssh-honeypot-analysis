@@ -23,12 +23,18 @@ def classify(info): #แยกประเภทผู้บุกรุกจ�
 
 failed = 0
 success = 0
+skipped = 0
 passwords = Counter() # สมุดจดว่ารหัสผ่านแต่ละตัวเจอกี่ครั้ง ตอนนี้ยังว่าง #123456 2 password 1 admin 1
 sessions = {} # ตู้เก็บแฟ้ม
 
 with open("sample-log.json", encoding="utf-8") as file: #เปิดไฟล์ และปิดให้เองเมื่อเสร็จ encoding="utf-8" ถอดรหัส bytes เป็นข้อความด้วย UTF-8
     for line in file:
-        event = json.loads(line) #แปลงข้อความเป็น dictionary ที่ Python หยิบใช้ได้
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError: # ถ้าเจอ error
+            skipped += 1
+            continue
+        #event = json.loads(line) #แปลงข้อความเป็น dictionary ที่ Python หยิบใช้ได้
         session_id = event["session"]
         if session_id not in sessions:
             sessions[session_id] = {"logged_in": False, "commands": []}
@@ -45,6 +51,7 @@ with open("sample-log.json", encoding="utf-8") as file: #เปิดไฟล�
 
 print("Failed logins:", failed)
 print("Successful logins:", success)
+print("Skipped lines:", skipped)
 print("Top passwords:")
 for password, count in passwords.most_common(3): #ขอดู 3 อันดับแรก
     print(" ", password, count)
